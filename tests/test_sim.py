@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from wardzero.assumptions import Assumptions
-from wardzero.compare import percentile, summarise
+from wardzero.compare import HEADER, markdown, percentile, single_defence_ranking, summarise
 from wardzero.defences import Defences, apply
 from wardzero.hospital import RDP, SMB, build
 from wardzero.sim import TECHNIQUES, simulate
@@ -97,3 +97,27 @@ def test_percentile():
     assert percentile([1, 2, 3, 4, 5], 0.5) == 3
     assert percentile([], 0.9) == 0.0
     assert percentile([0, 10], 0.9) == pytest.approx(9)
+
+
+def test_percentile_edge_cases():
+    assert percentile([7], 0.9) == 7
+    assert percentile([5, 1, 3], 0.5) == 3, "input order must not matter"
+    assert percentile([1, 2, 3], 0.0) == 1
+    assert percentile([1, 2, 3], 1.0) == 3
+
+
+def test_ranking_runs_baseline_first_all_last_and_singles_sorted():
+    rows = single_defence_ranking(runs=5)
+    assert rows[0].label == "No defences"
+    assert rows[-1].label == "All defences"
+    assert len(rows) == len(Defences.names()) + 2
+    singles = [r.diversion_hours_mean for r in rows[1:-1]]
+    assert singles == sorted(singles)
+
+
+def test_markdown_table_has_header_separator_and_one_row_per_setup():
+    rows = single_defence_ranking(runs=3)
+    lines = markdown(rows).splitlines()
+    assert len(lines) == len(rows) + 2
+    assert lines[0].count("|") == len(HEADER) + 1
+    assert all(line.count("|") == lines[0].count("|") for line in lines)
