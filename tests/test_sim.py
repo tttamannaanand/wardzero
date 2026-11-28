@@ -1,7 +1,9 @@
+import argparse
 from dataclasses import replace
 
 import pytest
 
+from wardzero.__main__ import positive_int
 from wardzero.assumptions import Assumptions
 from wardzero.compare import HEADER, markdown, percentile, single_defence_ranking, summarise
 from wardzero.defences import Defences, apply
@@ -121,3 +123,10 @@ def test_markdown_table_has_header_separator_and_one_row_per_setup():
     assert len(lines) == len(rows) + 2
     assert lines[0].count("|") == len(HEADER) + 1
     assert all(line.count("|") == lines[0].count("|") for line in lines)
+
+
+def test_runs_must_be_positive():
+    assert positive_int("300") == 300
+    for bad in ("0", "-5"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            positive_int(bad)

@@ -69,6 +69,14 @@ def to_json(r: Result) -> dict:
     }
 
 
+def positive_int(text: str) -> int:
+    """argparse type for --runs: summaries divide by the run count, so 0 would crash."""
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {n}")
+    return n
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="wardzero", description="Ransomware outbreak simulator for a hospital network")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -80,11 +88,11 @@ def main() -> None:
     run.add_argument("--json", type=Path, help="also write the incident as JSON")
 
     cmp_ = sub.add_parser("compare", help="rank each defence over many runs")
-    cmp_.add_argument("--runs", type=int, default=300)
+    cmp_.add_argument("--runs", type=positive_int, default=300)
 
     exp = sub.add_parser("export", help="write data for the replay page")
     exp.add_argument("--out", type=Path, default=Path("web/data"))
-    exp.add_argument("--runs", type=int, default=300)
+    exp.add_argument("--runs", type=positive_int, default=300)
     exp.add_argument("--seed", type=int, default=4)
 
     args = p.parse_args()
