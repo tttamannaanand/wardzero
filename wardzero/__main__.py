@@ -13,9 +13,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .assumptions import DAY, HOUR
+from .assumptions import DAY, HOUR, Assumptions
 from .compare import markdown, single_defence_ranking
-from .defences import Defences
+from .defences import Defences, apply
 from .hospital import build
 from .sim import TECHNIQUES, Result, simulate
 
@@ -43,7 +43,9 @@ def story(r: Result) -> str:
 
 
 def to_json(r: Result) -> dict:
-    h = build()
+    # Show the hospital as the attacker met it: with the run's defences applied,
+    # so EDR and patch status on the replay page match what the simulation used.
+    h, _ = apply(Defences(**{n: True for n in r.defences}), build(), Assumptions())
     return {
         "seed": r.seed,
         "defences": r.defences,

@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from wardzero.__main__ import positive_int
+from wardzero.__main__ import positive_int, to_json
 from wardzero.assumptions import Assumptions
 from wardzero.compare import HEADER, markdown, percentile, single_defence_ranking, summarise
 from wardzero.defences import Defences, apply
@@ -130,3 +130,14 @@ def test_runs_must_be_positive():
     for bad in ("0", "-5"):
         with pytest.raises(argparse.ArgumentTypeError):
             positive_int(bad)
+
+
+def test_exported_hosts_show_the_defences_that_were_on():
+    hosts = {h["id"]: h for h in to_json(simulate(4, Defences(edr_everywhere=True, patching=True)))["hosts"]}
+    for h in hosts.values():
+        if h["kind"] in ("workstation", "admin-workstation"):
+            assert h["edr"]
+        if h["kind"] != "modality":
+            assert h["patched"]
+    baseline = to_json(simulate(4, Defences()))["hosts"]
+    assert not all(h["edr"] for h in baseline)
