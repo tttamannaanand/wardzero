@@ -283,7 +283,10 @@ class Incident:
         self.r.detonated_at = self.now
         if self.domain_admin:
             backup = self.host("backup")
-            reach = any(self.h.reachable(self.host(f), backup, SMB) for f in footholds)
+            # A backup server already cut off from the network can't be wiped over it.
+            reach = "backup" not in self.isolated_until and any(
+                self.h.reachable(self.host(f), backup, SMB) for f in footholds
+            )
             if reach and not self.d.offline_backups:
                 self.r.backups_destroyed = True
                 self.log("backups", "backup", "T1490", TECHNIQUES["T1490"])

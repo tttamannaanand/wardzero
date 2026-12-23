@@ -50,6 +50,16 @@ def test_offline_backups_always_survive():
         assert not simulate(s, Defences(offline_backups=True)).backups_destroyed
 
 
+def test_backups_survive_if_the_backup_server_was_cut_off_before_detonation():
+    cut_off_first = 0
+    for s in SEEDS:
+        r = simulate(s)
+        if r.detonated_at is not None and r.isolated.get("backup", r.detonated_at + 1) <= r.detonated_at:
+            cut_off_first += 1
+            assert not r.backups_destroyed, f"seed {s}: wiped a backup server that was off the network"
+    assert cut_off_first, "no seed exercised this case"
+
+
 def test_with_tiering_domain_admin_only_comes_from_the_domain_controller():
     for s in SEEDS:
         r = simulate(s, Defences(admin_tiering=True))

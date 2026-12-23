@@ -26,16 +26,16 @@ Each defence is switched on alone, against the same seeds.
 
 | Setup | Encrypted at all | Hosts encrypted | Backups lost | ED diversion (mean) | (worst 10%) | Records down |
 |---|---|---|---|---|---|---|
-| No defences | 88% | 38.8 | 88% | 285 h | 381 h | 75 h |
+| No defences | 88% | 38.8 | 73% | 254 h | 380 h | 67 h |
 | admin tiering | 76% | 8.7 | 0% | 15 h | 24 h | 0 h |
 | offline backups | 88% | 38.8 | 0% | 43 h | 53 h | 19 h |
-| soc 24x7 | 92% | 34.8 | 91% | 236 h | 383 h | 72 h |
-| edr everywhere | 89% | 35.6 | 88% | 260 h | 377 h | 75 h |
-| phishing training | 84% | 37.8 | 84% | 276 h | 382 h | 73 h |
-| segmentation | 94% | 39.6 | 85% | 282 h | 382 h | 73 h |
-| patching | 89% | 39.0 | 87% | 286 h | 379 h | 75 h |
-| mfa | 88% | 39.5 | 87% | 292 h | 385 h | 75 h |
-| canaries | 96% | 41.2 | 95% | 293 h | 393 h | 83 h |
+| soc 24x7 | 92% | 34.8 | 72% | 212 h | 383 h | 63 h |
+| phishing training | 84% | 37.8 | 69% | 242 h | 380 h | 64 h |
+| edr everywhere | 89% | 35.6 | 82% | 252 h | 377 h | 72 h |
+| patching | 89% | 39.0 | 74% | 257 h | 378 h | 68 h |
+| segmentation | 94% | 39.6 | 78% | 264 h | 382 h | 69 h |
+| mfa | 88% | 39.5 | 77% | 269 h | 385 h | 70 h |
+| canaries | 96% | 41.2 | 89% | 282 h | 393 h | 79 h |
 | All defences | 0% | 0.0 | 0% | 0 h | 0 h | 0 h |
 
 Two things stand out. First, **the defences that protect the domain admin account and the backups do most of the work**: without domain admin, the attacker can't reach the servers or the backups. Second, **no single defence stops the attack from getting in**; they only change how bad it gets.
